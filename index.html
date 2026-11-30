@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Birthday Orhan 🎂</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<audio id="bgm" src="musicforpage.mp4" loop preload="auto"></audio>
+<button id="mute" aria-label="Music on/off" title="Music on/off">🔊</button>
+
+<canvas id="stars"></canvas>
+<canvas id="fx"></canvas>
+
+<div id="gate">
+  <div style="font-size:3.4rem">🎁</div>
+  <h2 class="script" style="font-size:2rem;margin:0;color:var(--gold)">A special surprise for little Orhan</h2>
+  <p style="margin:0;opacity:.85">Tap the button to open it</p>
+  <button class="btn" id="go">Open your surprise</button>
+  <div id="cnt" class="script" style="display:none;font-size:5.5rem;color:var(--gold);min-height:7rem"></div>
+</div>
+
+<main id="app">
+  <div class="bunting" id="bunting"></div>
+  <h1 id="title" style="min-height:1.3em">Happy Birthday, Orhan!</h1>
+  <p class="sub" id="cdn">4th December · our little star's special day 🎉</p>
+
+  <div class="frame">
+    <div class="ringbg"></div>
+    <div class="crown">👑</div>
+    <div class="slot" id="slot" tabindex="0" role="button" aria-label="Add photo">
+      <span style="font-size:2.4rem">📸</span><span>Add his photo here</span>
+    </div>
+  </div>
+  <input type="file" id="pic" accept="image/*" hidden>
+  <p class="hint" id="phint">Tap the circle to choose a photo</p>
+  <div class="adj" id="adj"><label><span>Move photo</span><input type="range" id="py" min="0" max="100" value="12" aria-label="Move photo up or down"></label><label><span>Zoom</span><input type="range" id="zm" min="100" max="220" value="100" aria-label="Zoom photo"></label></div>
+
+  <div class="panel">
+    <h3>To My Dearest Orhan</h3>
+    <p>The 4th of December isn't just another date on the calendar. It's the day our family was blessed with a precious little star like you. Ever since you came into our lives, every moment has been brighter, happier, and full of love.</p>
+    <p>I made this page just for you, Muhammad Orhan Muavia, as a small reminder of how deeply loved you are. Happy Birthday, my little champ! 🎈💙</p>
+  </div>
+
+  <h3 class="script" style="color:var(--gold);font-size:1.6rem;margin:0 0 14px">Why You Are So Special</h3>
+  <div class="reasons" style="margin-bottom:28px">
+    <div class="rc"><div class="e">💙</div><b>Your Smile</b><span>One tiny smile from you can brighten even the toughest day.</span></div>
+    <div class="rc"><div class="e">🧸</div><b>Your Innocence</b><span>Pure, sweet, and full of wonder, just like a little angel.</span></div>
+    <div class="rc"><div class="e">🌟</div><b>Your Love</b><span>You have filled our home with joy, laughter, and endless happiness.</span></div>
+  </div>
+
+  <h3 class="script" style="color:var(--gold);font-size:1.7rem;margin:0 0 10px">Little Star Moments</h3>
+  <div class="wall"><div class="lights"></div><div class="polas" id="polas"></div></div>
+
+  <div class="panel">
+    <h3>My Prayers for You</h3>
+    <p style="text-align:center">Orhan, on this blessed 4th of December, my heart is filled with prayers for you:</p>
+    <ul class="pr">
+      <li><span class="e">🤲</span>May Allah bless you with a long, healthy, and happy life.</li>
+      <li><span class="e">🌟</span>May you grow into a kind, righteous, and successful person.</li>
+      <li><span class="e">😄</span>May your life be filled with endless joy, smiles, and laughter.</li>
+      <li><span class="e">✨</span>May Allah always protect you from every harm and every evil eye.</li>
+    </ul>
+  </div>
+
+  <div class="panel" style="text-align:center"><h3>Pop the Balloons!</h3>
+    <p id="bmsg" style="text-align:center">Tap each balloon to pop it and read a wish for little Orhan 🎈</p>
+    <div class="bal" id="bal"></div><div class="acro" id="acro"></div></div>
+
+  <div class="panel" style="text-align:center"><h3>Birthday Wheel of Surprises</h3>
+    <div class="wheelwrap"><div class="pointer">▼</div><div class="wheel" id="wheel"></div></div>
+    <button class="btn" id="spin">Spin the wheel 🎡</button>
+    <p id="wres" style="text-align:center;margin:12px 0 0;min-height:2.6em;font-weight:700">Tap the button and let's see what you win!</p></div>
+
+  <div class="panel" style="text-align:center"><h3>Chacha &amp; Bhatija</h3>
+    <div class="duo"><div class="dph" id="duoA"></div><div class="dheart">💙</div><div class="dph" id="duoB"></div></div>
+    <p style="text-align:center;margin:14px 0 0">Uncle Waseem &amp; little Orhan: the best duo in the world! 🧸</p></div>
+
+  <p class="hint" style="margin-bottom:12px">Tap each gift to open a surprise 🎁</p>
+  <div class="grid" id="grid"></div>
+
+  <div class="panel" style="text-align:center;position:relative"><span class="deco l">🧸</span><span class="deco r">🎈</span><h3>Make a Wish</h3><div class="cake" id="cake"><div class="cd"><i></i><i></i><i></i><i></i><i></i></div><div class="t1"></div><div class="t2"></div></div><p id="wmsg" style="text-align:center;margin:0">Close your eyes, make a wish for little Orhan, then tap the cake to blow out the candles 🎂</p></div>
+  <section class="endwrap" id="endwrap">
+    <div class="env" id="eenv" role="button" tabindex="0" aria-label="Open the last envelope"><div class="back"></div><div class="letter"></div><div class="front"></div><div class="flap"></div><div class="seal">💌</div></div>
+    <p class="hint" id="ehint">One last surprise… 💌</p>
+    <div class="sigcard" id="sigcard"><img id="asadimg" alt="Uncle Waseem"><p>With all my love and prayers,</p><div class="script">Your Uncle, Muhammad Waseem ❤️</div></div>
+  </section>
+</main>
+
+<div class="modal" id="modal"><div class="box" id="box"></div></div>
+<input type="file" id="lpick" accept="image/*" hidden>
+
+<script src="script.js"></script>
+</body>
+</html>

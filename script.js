@@ -1,0 +1,136 @@
+// Optional: put a photo file name/link here (e.g. "letter.jpg") to show it behind the letter text.
+// Main photo in the round frame: put the file name here, e.g. "farkhanda.jpg". HERO_POS moves it up/down (0% = top).
+const IMG={hero:"hero.jpg",b2:"baby2.jpg",b3:"baby3.jpg",b4:"baby4.jpg",uncle:"uncle.jpg"};
+const HERO_IMAGE=IMG.hero;
+const HERO_POS="12%";
+const LETTER_IMAGE="";
+let letterImg=LETTER_IMAGE;
+const gifts=[
+ {env:1,img:IMG.b2,e:"💌",t:"A Letter for Little Orhan",m:"<p>Dear Orhan, the 4th of December is the day our family was blessed with a little star like you.</p><p>Since you came into our lives, every day has been brighter, happier, and full of love. Happy Birthday, my little champ! 🎂✨</p>"},
+ {e:"🌟",t:"Our Little Star",m:"<p>You light up our home with your tiny smile and your big, beautiful eyes.</p>"},
+ {e:"💙",t:"Your Smile",m:"<p>One tiny smile from you is enough to melt every heart and brighten the toughest day.</p>"},
+ {e:"🧸",t:"Grow Up Strong",m:"<p>May you grow up healthy, strong, kind, and brave, and make your family proud every single day.</p>"},
+ {env:1,img:IMG.b4,e:"🤲",t:"My Prayers",m:"<ul><li>🤲 May Allah bless you with a long, healthy, and happy life.</li><li>🛡️ May Allah protect you from every harm and every evil eye.</li><li>🌟 May you grow into a kind, righteous, and successful person.</li><li>😄 May your life be filled with endless joy, smiles, and laughter.</li></ul><p><i>With all my love and prayers,<br>Your Uncle Waseem ❤️</i></p>"},
+ {env:1,img:IMG.b3,e:"🤞",t:"My Promise",m:"<p>Little Orhan, I promise to always be there for you, to play with you, to spoil you with toys and chocolates, and to keep you in my prayers every single day.</p><p>You will always have an uncle who loves you. 💙🧸</p>"},
+ {scratch:1,e:"🎁",t:"Your Gift",m:"<p>Scratch the card with your finger to reveal your birthday gift!</p><div class='scr'><div class='prize'>🎉 A big birthday surprise is waiting for you!<br>Ask Uncle Waseem to claim it 😄🎁</div><canvas id='sc' width='260' height='130'></canvas></div>"},
+ {init:()=>meterInit(),e:"💗",t:"Love Meter",m:"<p>Let's measure how much I love you!</p><div class='meter'><div class='mfill' id='mf'></div></div><p id='mt' style='font-weight:600'>Tap the button to measure 💓</p><button class='btn' id='mb' style='margin-bottom:14px'>Measure my love 💗</button>"},
+  {init:()=>cardsInit(),e:"🎴",t:"Pick a Card",m:"<p>Pick a card and see what treat is waiting for little Orhan!</p><div class='fcs'><div class='fc'>1</div><div class='fc'>2</div><div class='fc'>3</div></div><p id='fm' style='min-height:4.6em;font-weight:700'>Tap a card ✨</p>"},
+ {init:()=>peekInit(),e:"👶",t:"Peek-a-Boo!",m:"<p>Where is little Orhan? Tap the teddy to find out!</p><div class='peek'><img src='"+IMG.b3+"' alt='Orhan'><div class='cover' id='pcover'>🧸</div></div><p id='pm' style='font-weight:700;min-height:1.6em'></p>"},
+ {hide:1,init:()=>{fireworks();cannons()},e:"🏆",t:"Grand Finale",m:"<img class='fcard' src='"+IMG.b2+"' alt='Orhan'><p><b>You opened every single surprise!</b></p><p>Little Orhan, you are loved far more than words can ever say. May Allah keep you happy and healthy always.</p><p style='font-size:1.3rem'>Happy Birthday! 🎂💙</p><p><i>Forever yours,<br>Uncle Waseem ❤️</i></p>"}
+];
+const opened=new Set(),TOTAL=gifts.filter(g=>!g.hide).length,FIN=gifts.findIndex(g=>g.hide);
+function closeM(){$('modal').classList.remove('on');if(opened.size===TOTAL&&!window._fin){window._fin=1;setTimeout(()=>show(FIN),600)}}
+const $=id=>document.getElementById(id);
+gifts.forEach((g,i)=>{if(g.hide)return;const b=document.createElement('button');b.style.animationDelay=(i*.5)+'s';b.className='gift';b.innerHTML=`<span>${g.e}</span>${g.t}`;b.onclick=()=>{show(i);b.classList.add('done')};$('grid').appendChild(b)});
+function card(i){const g=gifts[i];$('box').className='box swap'+(g.env&&!g.card?' pbox':'');const im=g.img||letterImg;$('box').style.setProperty('--img',im?'url('+im+')':'none');$('box').style.setProperty('--pos',g.img?'center 8%':'center');$('box').innerHTML=`<button class="x" id="xb" aria-label="Close">✕</button>${g.card?'<img class="fcard" id="ci" alt="Birthday card">':`<div class="em">${g.e}</div>`}<h2 class="script">${g.t}</h2><div class="rv">${g.m}</div><button class="btn" id="cl">${i==4?'Thank you! 💝':'Close'}</button>${g.env&&!g.card&&!g.img?`<button class="addph" id="ap">📷 ${letterImg?'Change':'Add'} photo</button>`:''}`;confetti(70);if(g.card)$('ci').src=$('bcard').src;if(g.env&&!g.card&&!g.img)$('ap').onclick=()=>$('lpick').click();if(g.scratch)initScratch();if(g.init)g.init();$('cl').onclick=$('xb').onclick=closeM}
+function show(i){const g=gifts[i];$('modal').classList.add('on');if(!g.hide)opened.add(i);if(!g.env){card(i);return}$('box').className='box envbox swap';$('box').innerHTML=`<div class="env" id="env"><div class="back"></div><div class="letter"></div><div class="front"></div><div class="flap"></div><div class="seal">💖</div></div><p style="font-weight:600;margin:0">Tap the envelope to open it</p>`;const pimg=g.card?$('bcard').src:(g.img||letterImg);if(pimg){const L=$('env').querySelector('.letter');L.style.backgroundImage='url('+pimg+')';L.style.backgroundSize='cover';L.style.backgroundPosition='center'}$('env').onclick=()=>{$('env').classList.add('open');setTimeout(()=>card(i),1500)}}
+$('modal').onclick=e=>{if(e.target.id==='modal')closeM()};
+function openSite(){$('gate').style.display='none';$('app').style.display='block';$('mute').style.display='block';flash();fireworks();cannons();typeTitle();watchReveal();setTimeout(()=>show(0),2600)}
+$('go').onclick=()=>{playMusic();$('go').style.display='none';const c=$('cnt');c.style.display='block';let n=3;const tick=()=>{c.style.animation='none';c.offsetWidth;c.style.animation='pop2 .6s';c.textContent=n};tick();const iv=setInterval(()=>{n--;if(n>0)tick();else{clearInterval(iv);c.textContent='🎂';setTimeout(openSite,600)}},800)};
+$('slot').onclick=()=>$('pic').click();
+$('slot').onkeydown=e=>{if(e.key==='Enter')$('pic').click()};
+$('pic').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.src=URL.createObjectURL(f);$('slot').innerHTML='';$('slot').appendChild(im);$('adj').classList.add('on');$('phint').textContent='Tap the circle to change the photo. Use the sliders so her face fits.'};
+$('py').oninput=()=>$('slot').style.setProperty('--py',$('py').value+'%');
+$('zm').oninput=()=>$('slot').style.setProperty('--zm',$('zm').value/100);
+const bgm=$('bgm');
+function playMusic(){if(!bgm.getAttribute('src')||bgm.getAttribute('src').startsWith('PASTE'))return;bgm.volume=.7;bgm.play().then(()=>$('mute').textContent='🔊').catch(()=>$('mute').textContent='🔇')}
+$('mute').onclick=()=>{if(bgm.paused){bgm.play();$('mute').textContent='🔊'}else{bgm.pause();$('mute').textContent='🔇'}};
+const cols=['#ff5fa2','#ffd98a','#7be0ff','#b57bff','#ff7a59','#7dffb0'];
+for(let i=0;i<14;i++){const b=document.createElement('div');b.className='balloon';b.style.left=Math.random()*96+'%';b.style.background=cols[i%6];b.style.animationDuration=(9+Math.random()*10)+'s';b.style.animationDelay=(-Math.random()*14)+'s';document.body.appendChild(b)}
+// cake: one tap puts out ALL candles slowly (~2.8s), then celebration, then the final envelope opens
+let cakeDone=false,cakeBusy=false;
+function blowCake(){if(cakeBusy||cakeDone)return;cakeBusy=true;const cs=document.querySelectorAll('.cd i');cs.forEach(c=>c.classList.add('dying'));$('wmsg').textContent='Make a wish… 💨';
+setTimeout(()=>{cs.forEach(c=>c.classList.add('off'));$('wmsg').textContent='May every wish come true for you, little Orhan! ✨ Happy Birthday! 🥳';confetti(200);fireworks();cannons();
+setTimeout(()=>{cakeDone=true;$('ehint').textContent='One last surprise… 💌';endReady()},5500)},3100)}
+$('cake').onclick=blowCake;
+for(let i=0;i<12;i++){const h=document.createElement('div');h.className='heart';h.textContent=['💙','💛','⭐'][i%3];h.style.left=Math.random()*96+'%';h.style.fontSize=(14+Math.random()*18)+'px';h.style.animationDuration=(10+Math.random()*10)+'s';h.style.animationDelay=(-Math.random()*16)+'s';document.body.appendChild(h)}
+const cv=$('fx'),cx=cv.getContext('2d');let P=[];
+function rs(){cv.width=innerWidth;cv.height=innerHeight}rs();addEventListener('resize',rs);
+function confetti(n){const e=P.length;for(let i=0;i<n;i++)P.push({x:innerWidth/2,y:innerHeight*.4,vx:(Math.random()-.5)*16,vy:-Math.random()*14-3,s:Math.random()*8+4,c:cols[i%6],r:Math.random()*6,l:120});if(!e)loop()}
+function loop(){cx.clearRect(0,0,cv.width,cv.height);P=P.filter(p=>p.l-->0);P.forEach(p=>{p.vy+=p.f?.07:.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;if(p.f){cx.globalAlpha=Math.max(p.l/60,0);cx.beginPath();cx.arc(0,0,p.s/3,0,7);cx.fill()}else cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});if(P.length)requestAnimationFrame(loop)}
+
+// fireworks
+function burst(x,y){const e=P.length,c=cols[Math.floor(Math.random()*6)];for(let i=0;i<70;i++){const a=Math.PI*2*i/70,v=2+Math.random()*5;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:9,c,r:0,l:90,f:1})}if(!e)loop()}
+function fireworks(){for(let i=0;i<7;i++)setTimeout(()=>burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.15+Math.random()*.4)),i*380)}
+// typewriter title
+function typeTitle(){const t=$('title'),full=t.textContent;t.textContent='';let i=0;const iv=setInterval(()=>{t.textContent=full.slice(0,++i);if(i>=full.length)clearInterval(iv)},70)}
+// scroll reveal
+function watchReveal(){const els=document.querySelectorAll('.panel,.reasons,.polas,.grid,.sign,.cardwrap');if(!('IntersectionObserver' in window)){return}const io=new IntersectionObserver(en=>en.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.15});els.forEach((e,i)=>{e.classList.add('rev',i%2?'fromR':'fromL');io.observe(e)})}
+// sparkle trail
+let lastSp=0;addEventListener('pointermove',e=>{const n=Date.now();if(n-lastSp<60)return;lastSp=n;const s=document.createElement('div');s.className='sp';s.textContent=['✦','✧','♥'][Math.floor(Math.random()*3)];s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';s.style.fontSize=(10+Math.random()*10)+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),900)});
+
+// scratch card
+function initScratch(){const c=$('sc'),x=c.getContext('2d');const g=x.createLinearGradient(0,0,260,130);g.addColorStop(0,'#c9c9d6');g.addColorStop(1,'#8f8fa3');x.fillStyle=g;x.fillRect(0,0,260,130);x.fillStyle='#fff';x.font='600 18px system-ui';x.textAlign='center';x.fillText('✨ Scratch here ✨',130,72);
+let down=false,n=0,done=false;const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*260/r.width,(e.clientY-r.top)*130/r.height]};
+const sc=e=>{if(!down||done)return;const[px,py]=pos(e);x.globalCompositeOperation='destination-out';x.beginPath();x.arc(px,py,16,0,7);x.fill();if(++n%8===0)check()};
+const check=()=>{const d=x.getImageData(0,0,260,130).data;let t=0;for(let i=3;i<d.length;i+=16)if(d[i]===0)t++;if(t/(d.length/16)>.45){done=true;c.style.opacity=0;c.style.pointerEvents='none';confetti(160)}};
+c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);sc(e)};c.onpointermove=sc;c.onpointerup=()=>down=false}
+
+// ---- extra effects ----
+function flash(){const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;background:#fff;z-index:90;pointer-events:none;animation:flash .9s forwards';document.body.appendChild(f);setTimeout(()=>f.remove(),900)}
+function cannons(){let k=0;const iv=setInterval(()=>{const e=P.length;for(let s=0;s<2;s++)for(let i=0;i<10;i++)P.push({x:s?innerWidth:0,y:innerHeight,vx:(s?-1:1)*(4+Math.random()*9),vy:-(10+Math.random()*12),s:Math.random()*8+4,c:cols[i%6],r:Math.random()*6,l:130});if(!e)loop();if(++k>14)clearInterval(iv)},140)}
+function heartsAt(x,y,n,set){for(let i=0;i<n;i++){const h=document.createElement('div');h.className='hb';const S=set||['💙','⭐','✨','💛'];h.textContent=S[i%S.length];const a=Math.random()*6.28,d=40+Math.random()*80;h.style.left=x+'px';h.style.top=y+'px';h.style.setProperty('--dx',Math.cos(a)*d+'px');h.style.setProperty('--dy',(Math.sin(a)*d-30)+'px');document.body.appendChild(h);setTimeout(()=>h.remove(),1000)}}
+addEventListener('pointerdown',e=>heartsAt(e.clientX,e.clientY,6));
+for(let i=0;i<12;i++){const p=document.createElement('div');p.className='petal';p.textContent=['⭐','💙','🧸'][i%3];p.style.left=Math.random()*94+'%';p.style.fontSize=(16+Math.random()*14)+'px';p.style.animationDuration=(9+Math.random()*8)+'s,'+(2.5+Math.random()*2)+'s';p.style.animationDelay=(-Math.random()*14)+'s,0s';document.body.appendChild(p)}
+(function(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=$('stars'),x=c.getContext('2d');let w,h,S=[],sh=null;function rz(){w=c.width=innerWidth;h=c.height=innerHeight;S=Array.from({length:Math.floor(w*h/9000)},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.4+.3,p:Math.random()*6}))}rz();addEventListener('resize',rz);
+function f(t){x.clearRect(0,0,w,h);x.fillStyle='#fff';S.forEach(s=>{x.globalAlpha=.4+.6*Math.abs(Math.sin(t/900+s.p));x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()});
+if(!sh&&Math.random()<.006)sh={x:Math.random()*w*.7,y:Math.random()*h*.4,l:0};
+if(sh){x.globalAlpha=1-sh.l/40;x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(sh.x,sh.y);x.lineTo(sh.x-60,sh.y-30);x.stroke();sh.x+=14;sh.y+=7;if(++sh.l>40)sh=null}
+requestAnimationFrame(f)}requestAnimationFrame(f)})();
+// love meter
+function meterInit(){$('mb').onclick=()=>{$('mb').disabled=true;let v=0;const iv=setInterval(()=>{v+=2;const q=Math.min(v,100);$('mf').style.width=q+'%';$('mt').textContent=q+'% 💓';if(v>=100){clearInterval(iv);$('mt').textContent='∞ Infinite! My love for you can never be measured 💞';confetti(120);heartsAt(innerWidth/2,innerHeight/2,20)}},40)}}
+// pick a card
+function cardsInit(){const P=[{e:'💵',t:'Birthday money from Uncle Waseem!'},{e:'🍫',t:'A big box of chocolates!'},{e:'🍭',t:'Lollipops and yummy toffees!'}].sort(()=>Math.random()-.5);let n=0;
+document.querySelectorAll('.fc').forEach((c,k)=>c.onclick=()=>{if(c.classList.contains('flip'))return;c.classList.add('flip');c.textContent=P[k].e;n++;
+$('fm').textContent='🎉 You got: '+P[k].e+' '+P[k].t+(n===3?' All the treats are yours, little Orhan! 💝':'');
+const r=c.getBoundingClientRect();heartsAt(r.left+r.width/2,r.top+r.height/2,12,[P[k].e,'✨','💙','⭐']);confetti(n===3?170:60);if(n===3)fireworks()})}
+
+// letter photo picker
+$('lpick').onchange=e=>{const f=e.target.files[0];if(!f)return;letterImg=URL.createObjectURL(f);$('box').style.setProperty('--img','url('+letterImg+')');const ap=$('ap');if(ap)ap.textContent='📷 Change photo'};
+
+
+// last envelope: opens when you reach the end, closes again when you scroll away
+let endTimers=[],endOpen=false;
+function openEnd(){if(endOpen)return;if(!cakeDone){lockedHint();return}endOpen=true;const e=$('eenv');e.querySelector('.letter').style.cssText='background-image:url('+$('asadimg').src+');background-size:cover;background-position:top';e.classList.add('open');$('ehint').style.display='none';confetti(80);
+endTimers.push(setTimeout(()=>{e.style.display='none';$('sigcard').classList.add('show');$('sigcard').scrollIntoView({behavior:'smooth',block:'center'});heartsAt(innerWidth/2,innerHeight/2,18);fireworks()},1600))}
+function resetEnd(){if(!endOpen)return;endOpen=false;endTimers.forEach(clearTimeout);endTimers=[];const e=$('eenv');e.classList.remove('open');e.style.display='';$('sigcard').classList.remove('show');$('ehint').style.display='';$('ehint').textContent=cakeDone?'One last surprise… 💌':'First blow out the candles on the cake 🎂'}
+$('eenv').onclick=openEnd;$('eenv').onkeydown=e=>{if(e.key==='Enter')openEnd()};
+if('IntersectionObserver' in window){
+new IntersectionObserver(en=>{if(en[0].isIntersecting&&!endOpen)endTimers.push(setTimeout(openEnd,700))},{threshold:.85}).observe($('eenv'));
+new IntersectionObserver(en=>{if(!en[0].isIntersecting)resetEnd()},{threshold:0}).observe($('endwrap'))}
+
+// preset main photo (from HERO_IMAGE above)
+if(HERO_IMAGE){const im=new Image();im.src=HERO_IMAGE;$('slot').innerHTML='';$('slot').appendChild(im);$('slot').style.setProperty('--py',HERO_POS);$('phint').style.display='none'}
+
+// final envelope stays locked until the cake celebration is finished
+$('ehint').textContent='First blow out the candles on the cake 🎂';
+function lockedHint(){$('ehint').textContent='First blow out the candles on the cake 🎂';const e=$('eenv');e.classList.add('shake');setTimeout(()=>e.classList.remove('shake'),480)}
+function endReady(){$('eenv').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(openEnd,1000)}
+
+// uncle photo + little star gallery
+$('asadimg').src=IMG.uncle;
+[[IMG.b2,'💙','50% 25%'],[IMG.b3,'⭐','50% 15%'],[IMG.b4,'🧸','50% 35%']].forEach(([src,cap,pos],i)=>{const f=document.createElement('div');f.className='pol';f.style.setProperty('--r',['-4deg','3deg','-3deg'][i]);f.style.animationDelay=(-i*1.1)+'s';f.innerHTML='<div class="ph"></div><small>'+cap+'</small>';const ph=f.firstChild;ph.textContent='';ph.style.backgroundImage='url('+src+')';ph.style.backgroundPosition=pos;$('polas').appendChild(f)});
+
+// bunting flags
+(function(){const c=['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#c77dff'];'HAPPY BIRTHDAY'.split('').forEach((ch,i)=>{const f=document.createElement('span');f.className='flag';if(ch===' '){f.style.visibility='hidden';f.style.maxWidth='12px'}else{f.textContent=ch;f.style.background=c[i%5]}f.style.animationDelay=(-i*.17)+'s';$('bunting').appendChild(f)})})();
+// stars orbiting the photo
+(function(){const o=document.createElement('div');o.className='orbit';['⭐','✨','💙','🌟','🧸','🎈'].forEach((e,i)=>{const s=document.createElement('span');s.textContent=e;s.style.setProperty('--a',i*60+'deg');o.appendChild(s)});document.querySelector('.frame').appendChild(o)})();
+
+// peek-a-boo
+function peekInit(){$('pcover').onclick=()=>{$('pcover').classList.add('gone');$('pm').textContent='Peek-a-boo! 👶💙 There you are, little Orhan!';confetti(110);heartsAt(innerWidth/2,innerHeight/2,16)}}
+// pop the balloons: O-R-H-A-N wishes
+(function(){const W=[['O','Overflowing happiness every single day','#ff6b6b'],['R','Radiant smiles that light up our home','#ffd93d'],['H','Health and strength, always','#6bcb77'],['A',"Allah's protection and blessings",'#4d96ff'],['N','Noble heart and a bright future','#c77dff']];let n=0;
+const rows=W.map(([l,t])=>{const d=document.createElement('div');d.className='aw';d.innerHTML='<b>'+l+'</b><span>'+t+'</span>';$('acro').appendChild(d);return d});
+W.forEach(([l,t,c],i)=>{const b=document.createElement('button');b.className='bl';b.textContent=l;b.setAttribute('aria-label','Pop balloon '+l);b.style.background='radial-gradient(circle at 30% 28%,#fffa,'+c+' 62%)';b.style.animationDelay=(-i*.5)+'s';
+b.onclick=()=>{b.classList.add('pop');const r=b.getBoundingClientRect();heartsAt(r.left+r.width/2,r.top+r.height/2,10,['🎈','✨','💙','⭐']);confetti(40);rows[i].classList.add('show');
+if(++n===W.length){$('bmsg').textContent='🎉 O-R-H-A-N: you are our everything, little Orhan! 🎉';confetti(200);fireworks();cannons()}else $('bmsg').textContent=(W.length-n)+(W.length-n===1?' more balloon to pop… 🎈':' more balloons to pop… 🎈')};
+$('bal').appendChild(b)})})();
+// birthday wheel of surprises
+(function(){const P=['🧸 A cuddly teddy bear','🍫 Yummy chocolates','🎈 A bunch of balloons','😘 Lots of kisses','🚗 A new toy car','🤗 A big warm hug'],w=$('wheel');
+P.forEach((p,i)=>{const s=document.createElement('span');s.textContent=p.split(' ')[0];s.style.setProperty('--a',(i*60+30)+'deg');w.appendChild(s)});
+let rot=0,busy=false;$('spin').onclick=()=>{if(busy)return;busy=true;$('wres').textContent='Good luck, Orhan! 🍀';const k=Math.floor(Math.random()*6);
+rot+=360*5+(((360-(k*60+30)-rot)%360)+360)%360;w.style.transform='rotate('+rot+'deg)';
+setTimeout(()=>{busy=false;$('wres').textContent='🎉 You won: '+P[k]+'!';confetti(150);heartsAt(innerWidth/2,innerHeight/2,16)},4800)}})();
+
+// Chacha & Bhatija photos
+$('duoA').style.backgroundImage='url('+IMG.uncle+')';$('duoB').style.backgroundImage='url('+IMG.hero+')';
